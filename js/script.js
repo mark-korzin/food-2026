@@ -100,3 +100,20 @@ function setClock(selector, endtime) {
 }
 
 setClock('.timer', deadline);
+
+//Modal
+
+const modal = document.querySelector('.modal');
+const modalTriggers = document.querySelectorAll('[data-modal]');
+const modalCloseBtn = document.querySelector('[data-close]');
+
+modalTriggers.forEach(btn => {
+  btn.addEventListener('click', () => {
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+modalCloseBtn.addEventListener('click', () => {
+  modal.classList.remove('show');
+});
