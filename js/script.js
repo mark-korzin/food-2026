@@ -39,11 +39,11 @@ tabsParent.addEventListener('click', (e) => {
 
 //Timer
 
-const deadline = '2026-12-31';
+const deadline = '2026-12-31T00:00:00';
 
 function getTimeRemaining(endtime) {
   let days, hours, minutes, seconds;
-  const t = Date.parse(endtime) - Date.parse(new Date());
+  const t = Date.parse(endtime) - Date.now();
 
   if (t <= 0) {
     days = 0;
@@ -76,22 +76,22 @@ function getZero(num) {
 
 function setClock(selector, endtime) {
 
-  const timer = document.querySelector(selector),
-    days = timer.querySelector('#days'),
-    hours = timer.querySelector('#hours'),
-    minutes = timer.querySelector('#minutes'),
-    seconds = timer.querySelector('#seconds'),
-    timeInterval = setInterval(updateClock, 1000);
+  const timer = document.querySelector(selector);
+  const days = timer.querySelector('#days');
+  const hours = timer.querySelector('#hours');
+  const minutes = timer.querySelector('#minutes');
+  const seconds = timer.querySelector('#seconds');
+  const timeInterval = setInterval(updateClock, 1000);
 
   updateClock();
 
   function updateClock() {
     const t = getTimeRemaining(endtime);
 
-    days.innerHTML = getZero(t.days);
-    hours.innerHTML = getZero(t.hours);
-    minutes.innerHTML = getZero(t.minutes);
-    seconds.innerHTML = getZero(t.seconds);
+    days.textContent = getZero(t.days);
+    hours.textContent = getZero(t.hours);
+    minutes.textContent = getZero(t.minutes);
+    seconds.textContent = getZero(t.seconds);
 
     if (t.total <= 0) {
       clearInterval(timeInterval);
@@ -107,13 +107,108 @@ const modal = document.querySelector('.modal');
 const modalTriggers = document.querySelectorAll('[data-modal]');
 const modalCloseBtn = document.querySelector('[data-close]');
 
+function openModal() {
+  modal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  clearTimeout(modalTimerId);
+  window.removeEventListener('scroll', showModalByScroll);
+}
+
+function closeModal() {
+  modal.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
 modalTriggers.forEach(btn => {
-  btn.addEventListener('click', () => {
-    modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  });
+  btn.addEventListener('click', openModal);
 });
 
-modalCloseBtn.addEventListener('click', () => {
-  modal.classList.remove('show');
+modalCloseBtn.addEventListener('click', closeModal);
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    closeModal();
+  }
 });
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && modal.classList.contains('show')) {
+    closeModal();
+  }
+});
+
+const modalTimerId = setTimeout(openModal, 1500000000000);
+
+function showModalByScroll() {
+  const html = document.documentElement;
+
+  if (window.scrollY + html.clientHeight >= html.scrollHeight - 1) {
+    openModal();
+  }
+}
+
+window.addEventListener('scroll', showModalByScroll);
+
+//Menu cards
+
+class MenuCard {
+  constructor(src, alt, title, descr, price, parentSelector, ...classes) {
+    this.src = src;
+    this.alt = alt;
+    this.title = title;
+    this.descr = descr;
+    this.price = price;
+    this.classes = classes;
+    this.parent = document.querySelector(parentSelector);
+    this.transfer = 27;
+    this.changeToUAH();
+  }
+
+  changeToUAH() {
+    this.price *= this.transfer;
+  }
+
+  render() {
+    this.parent.insertAdjacentHTML('beforeend', `
+      <div class="${this.classes.join(' ') || 'menu__item'}">
+        <img src="${this.src}" alt="${this.alt}">
+        <h3 class="menu__item-subtitle">${this.title}</h3>
+        <div class="menu__item-descr">${this.descr}</div>
+        <div class="menu__item-divider"></div>
+        <div class="menu__item-price">
+          <div class="menu__item-cost">Цена:</div>
+          <div class="menu__item-total"><span>${this.price}</span> грн/день</div>
+        </div>
+      </div>
+    `);
+  }
+}
+
+new MenuCard(
+  'img/tabs/vegy.jpg',
+  'vegy',
+  'Меню "Фитнес"',
+  'Меню "Фитнес" - это новый подход к приготовлению блюд: больше свежих овощей и фруктов. Продукт активных и здоровых людей. Это абсолютно новый продукт с оптимальной ценой и высоким качеством!',
+  9,
+  '.menu .container',
+).render();
+
+new MenuCard(
+  'img/tabs/elite.jpg',
+  'elite',
+  'Меню "Премиум"',
+  'В меню “Премиум” мы используем не только красивый дизайн упаковки, но и качественное исполнение блюд. Красная рыба, морепродукты, фрукты - ресторанное меню без похода в ресторан!',
+  14,
+  '.menu .container',
+  'menu__item',
+).render();
+
+new MenuCard(
+  'img/tabs/post.jpg',
+  'post',
+  'Меню "Постное"',
+  'Меню “Постное” - это тщательный подбор ингредиентов: полное отсутствие продуктов животного происхождения, молоко из миндаля, овса, кокоса или гречки, правильное количество белков за счет тофу и импортных вегетарианских стейков.',
+  21,
+  '.menu .container',
+  'menu__item',
+).render();
